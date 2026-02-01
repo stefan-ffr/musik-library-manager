@@ -1,0 +1,38 @@
+services:
+  musik-library:
+    build: .
+    container_name: musik-library-manager
+    restart: unless-stopped
+    ports:
+      - "5000:5000"
+    environment:
+      # API Keys
+      - ACOUSTID_API_KEY=${ACOUSTID_API_KEY}
+      - LASTFM_API_KEY=${LASTFM_API_KEY:-}
+      
+      # Parallelisierung
+      - PARALLEL_JOBS=${PARALLEL_JOBS:-8}
+      - FFMPEG_THREADS=${FFMPEG_THREADS:-2}
+      
+      # Audio
+      - AUDIO_BITRATE=${AUDIO_BITRATE:-320k}
+      - CONVERT_FORMATS=${CONVERT_FORMATS:-m4a,flac,wav,ogg,wma,aac}
+      
+      # Verhalten
+      - DELETE_SKIPPED=${DELETE_SKIPPED:-true}
+      - DELETE_CORRUPTED=${DELETE_CORRUPTED:-true}
+      - WATCH_MODE=${WATCH_MODE:-true}
+      - SCAN_INTERVAL=${SCAN_INTERVAL:-300}
+      
+      # Media Server Integration
+      - JELLYFIN_URL=${JELLYFIN_URL:-}
+      - JELLYFIN_API_KEY=${JELLYFIN_API_KEY:-}
+      - PLEX_URL=${PLEX_URL:-}
+      - PLEX_TOKEN=${PLEX_TOKEN:-}
+      - NAVIDROME_URL=${NAVIDROME_URL:-}
+      - SUBSONIC_USER=${SUBSONIC_USER:-}
+      - SUBSONIC_PASS=${SUBSONIC_PASS:-}
+    volumes:
+      - ${INPUT_PATH:-./input}:/musik-input
+      - ${LIBRARY_PATH:-./library}:/musik-library
+      - ${CONFIG_PATH:-./config}:/config
